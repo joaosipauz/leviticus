@@ -11,4 +11,11 @@ describe('CrossFade', () => {
     render(<CrossFade loading={false} skeleton={<div>SK</div>}><div>CT</div></CrossFade>)
     expect(screen.getByText('CT')).toBeInTheDocument()
   })
+  // Regressão: sem altura, a lista da Biblioteca (h-full + overflow-y-auto)
+  // perde o limite de altura e a roda do mouse sobre as músicas não rola.
+  it('repassa altura cheia pro conteúdo', () => {
+    render(<CrossFade loading={false} skeleton={<div>SK</div>}><div>CT</div></CrossFade>)
+    expect(screen.getByTestId('crossfade')).toHaveStyle({ height: '100%' })
+    expect(screen.getByText('CT').parentElement).toHaveStyle({ height: '100%' })
+  })
 })

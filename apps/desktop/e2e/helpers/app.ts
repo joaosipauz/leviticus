@@ -128,7 +128,7 @@ export function appAudioDir(): string {
 // PRECISA bater com YT_DLP_VERSION em src-tauri/src/yt_dlp.rs — senão o
 // Rust apaga o mock e re-baixa o yt-dlp REAL do GitHub, e os testes E2E
 // rodam contra o YouTube real (falha com fake video IDs).
-const YT_DLP_VERSION_FOR_MOCK = '2026.03.17'
+const YT_DLP_VERSION_FOR_MOCK = '2026.11.23'
 
 // Tamanho mínimo que ensure_yt_dlp aceita (MIN_BIN_SIZE no Rust). Fake script
 // tem ~1KB, então padding com comentários shell completa o tamanho. O `:` no
