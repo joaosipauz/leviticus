@@ -60,9 +60,9 @@ export default function Download({ release }: Props) {
             <div className="download-os-name">macOS</div>
             <div className="download-os-detail">Apple Silicon (M1+)</div>
             <div className="download-meta">
-              {release ? `v${release.version} · ~${release.macSizeMB} MB · .dmg` : 'indisponível no momento'}
+              {release?.macUrl ? `v${release.version} · ~${release.macSizeMB} MB · .dmg` : 'indisponível no momento'}
             </div>
-            {release ? (
+            {release?.macUrl ? (
               <a href="/api/download/mac" className="btn btn-primary download-btn">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v14M5 12l7 7 7-7"/></svg>
                 Baixar para macOS
@@ -81,9 +81,9 @@ export default function Download({ release }: Props) {
             <div className="download-os-name">Windows</div>
             <div className="download-os-detail">Windows 10 / 11 · 64-bit</div>
             <div className="download-meta">
-              {release ? `v${release.version} · ~${release.winSizeMB} MB · .exe` : 'indisponível no momento'}
+              {release?.winUrl ? `v${release.version} · ~${release.winSizeMB} MB · .exe` : 'indisponível no momento'}
             </div>
-            {release ? (
+            {release?.winUrl ? (
               <a href="/api/download/win" className="btn btn-primary download-btn">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v14M5 12l7 7 7-7"/></svg>
                 Baixar para Windows

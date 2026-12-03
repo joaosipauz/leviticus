@@ -5,14 +5,16 @@ const insertMock = vi.fn(async () => ({ error: null }))
 vi.mock('@/lib/supabaseAdmin', () => ({
   supabaseAdmin: { from: () => ({ insert: insertMock }) },
 }))
+const FULL_RELEASE = {
+  version: '0.5.0',
+  macUrl: 'https://example.com/mac.dmg' as string | null,
+  macSizeMB: 20 as number | null,
+  winUrl: 'https://example.com/win.exe' as string | null,
+  winSizeMB: 18 as number | null,
+}
+const releaseMock = vi.hoisted(() => ({ value: null as unknown }))
 vi.mock('@/lib/release', () => ({
-  getLatestRelease: async () => ({
-    version: '0.5.0',
-    macUrl: 'https://example.com/mac.dmg',
-    macSizeMB: 20,
-    winUrl: 'https://example.com/win.exe',
-    winSizeMB: 18,
-  }),
+  getLatestRelease: async () => releaseMock.value,
 }))
 
 import { GET } from './route'
@@ -22,7 +24,23 @@ function mkReq(url: string, headers: Record<string, string> = {}): NextRequest {
 }
 
 describe('GET /api/download/[platform]', () => {
-  beforeEach(() => insertMock.mockClear())
+  beforeEach(() => {
+    insertMock.mockClear()
+    releaseMock.value = { ...FULL_RELEASE }
+  })
+
+  it('responde 503 no mac e redireciona no win quando só o Windows está disponível', async () => {
+    releaseMock.value = { ...FULL_RELEASE, macUrl: null, macSizeMB: null }
+    const mac = await GET(mkReq('http://localhost/api/download/mac'), {
+      params: Promise.resolve({ platform: 'mac' }),
+    })
+    expect(mac.status).toBe(503)
+    const win = await GET(mkReq('http://localhost/api/download/win'), {
+      params: Promise.resolve({ platform: 'win' }),
+    })
+    expect(win.status).toBe(302)
+    expect(win.headers.get('location')).toBe('https://example.com/win.exe')
+  })
 
   it('redireciona pro release URL do mac', async () => {
     const res = await GET(mkReq('http://localhost/api/download/mac'), {
