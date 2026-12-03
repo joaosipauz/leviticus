@@ -19,18 +19,18 @@ use tauri::{AppHandle, Manager};
 
 // Pin de versão alinhado com scripts/fetch-binaries.mjs (legado, será
 // removido). Atualizar manualmente quando subir.
-const YT_DLP_VERSION: &str = "2026.03.17";
+const YT_DLP_VERSION: &str = "2026.11.23";
 
 // Hashes oficiais publicados pelo yt-dlp em SHA2-256SUMS por release.
 // Defesa supply-chain: mismatch = release alterada ou MITM.
 fn asset_sha256(asset: &str) -> Option<&'static str> {
     match asset {
         "yt-dlp_macos" =>
-            Some("e80c47b3ce712acee51d5e3d4eace2d181b44d38f1942c3a32e3c7ff53cd9ed5"),
+            Some("57654854886d0398a798895aadf5173e2749fbb5e249b9f3728022ab376e11fb"),
         "yt-dlp.exe" =>
-            Some("3db811b366b2da47337d2fcfdfe5bbd9a258dad3f350c54974f005df115a1545"),
+            Some("622ed48023cac1daa52a3bf3a6ac38f03514de214b5f0fa069389fd0f6d17e5c"),
         "yt-dlp_linux" =>
-            Some("c2b0189f581fe4a2ddd41954f1bcb7d327db04b07ed0dea97e4f1b3e09b5dd8e"),
+            Some("249ddb058234276bc449b9cd9492aad9f133bda5923c61a9e39983ae114ef17d"),
         _ => None,
     }
 }

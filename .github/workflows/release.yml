@@ -255,6 +255,9 @@ jobs:
   publish:
     name: Publish latest.json
     needs: build
+    # Roda mesmo se uma plataforma falhar (ex.: falta de runner macOS no
+    # GitHub): os steps abaixo publicam só o que tiver manifest.
+    if: ${{ !cancelled() }}
     # Ubuntu-hosted. Job é leve (~30s) — só mescla manifests, cria GH Release
     # e sobe latest.json. Tem bash/curl/jq/node/gh pré-instalados em ubuntu-latest.
     runs-on: ubuntu-latest
