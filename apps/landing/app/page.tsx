@@ -31,9 +31,9 @@ async function getPlatformStats() {
 }
 
 export default async function Home() {
-  // `release` é null quando o feed está indisponível OU algum asset não
-  // respondeu HEAD 200. Cada consumidor decide como exibir nesse caso —
-  // a landing nunca renderiza URL não-validada.
+  // `release` é null quando o feed está indisponível OU nenhuma plataforma
+  // respondeu HEAD 200; plataforma sem asset vivo vem com url null. A
+  // landing nunca renderiza URL não-validada.
   const [release, stats] = await Promise.all([
     getLatestRelease(),
     getPlatformStats(),
