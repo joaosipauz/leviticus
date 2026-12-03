@@ -218,6 +218,7 @@ jobs:
             echo "Subindo $FILE → $BUCKET/$DEST ($(wc -c < "$FILE") bytes)"
             HTTP=$(curl -sS -o /tmp/sb_response.txt -w "%{http_code}" -X POST \
               -H "Authorization: Bearer $SUPABASE_KEY" \
+              -H "apikey: $SUPABASE_KEY" \
               -H "Content-Type: application/octet-stream" \
               -H "x-upsert: true" \
               -T "$FILE" \
@@ -295,6 +296,7 @@ jobs:
           # endpoint do updater no app aponta sempre pra esse path estável.
           HTTP=$(curl -sS -o /tmp/resp.txt -w "%{http_code}" -X POST \
             -H "Authorization: Bearer $SUPABASE_KEY" \
+            -H "apikey: $SUPABASE_KEY" \
             -H "Content-Type: application/json" \
             -H "x-upsert: true" \
             -T latest.json \
@@ -378,6 +380,7 @@ jobs:
           # Filtra só nomes vX.Y.Z; latest.json e outros arquivos passam batido.
           VERSIONS=$(curl -sSf -X POST \
             -H "Authorization: Bearer $SUPABASE_KEY" \
+            -H "apikey: $SUPABASE_KEY" \
             -H "Content-Type: application/json" \
             -d '{"prefix":"", "limit": 1000, "offset": 0}' \
             "$SUPABASE_URL/storage/v1/object/list/$BUCKET" \
@@ -412,6 +415,7 @@ jobs:
 
             ROOT_FILES=$(curl -sSf -X POST \
               -H "Authorization: Bearer $SUPABASE_KEY" \
+              -H "apikey: $SUPABASE_KEY" \
               -H "Content-Type: application/json" \
               -d "{\"prefix\":\"$V\", \"limit\": 1000}" \
               "$SUPABASE_URL/storage/v1/object/list/$BUCKET" \
@@ -419,6 +423,7 @@ jobs:
 
             PLATFORM_FILES=$(curl -sSf -X POST \
               -H "Authorization: Bearer $SUPABASE_KEY" \
+              -H "apikey: $SUPABASE_KEY" \
               -H "Content-Type: application/json" \
               -d "{\"prefix\":\"$V/platforms\", \"limit\": 1000}" \
               "$SUPABASE_URL/storage/v1/object/list/$BUCKET" \
@@ -437,6 +442,7 @@ jobs:
 
             HTTP=$(curl -sS -o /tmp/purge-resp.txt -w "%{http_code}" -X DELETE \
               -H "Authorization: Bearer $SUPABASE_KEY" \
+              -H "apikey: $SUPABASE_KEY" \
               -H "Content-Type: application/json" \
               -d "$PAYLOAD" \
               "$SUPABASE_URL/storage/v1/object/$BUCKET")
