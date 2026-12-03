@@ -30,13 +30,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # macOS pausado temporariamente: o runner hospedado ficava na fila
-          # indefinidamente. O job publish abaixo publica só as plataformas que
-          # tiverem manifest, então pra religar basta descomentar este bloco.
-          # - runner: macos-latest   # apple silicon (M-series); custa 10x Linux na quota GHA
-          #   platform_key: darwin-aarch64
-          #   rust_target: aarch64-apple-darwin
-          #   bundles: app,dmg,updater
+          # Atenção: a landing (apps/landing/lib/release.ts) só libera os
+          # downloads se o latest.json tiver macOS E Windows. Não pause uma
+          # plataforma sem ajustar a landing antes.
+          - runner: macos-latest   # apple silicon (M-series); custa 10x Linux na quota GHA
+            platform_key: darwin-aarch64
+            rust_target: aarch64-apple-darwin
+            bundles: app,dmg,updater
           - runner: windows-latest
             platform_key: windows-x86_64
             rust_target: x86_64-pc-windows-msvc
