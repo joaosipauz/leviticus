@@ -5,6 +5,7 @@
 ### Correções
 
 * **yt-dlp:** atualiza pra 2026.11.23; a versão anterior falhava ao baixar músicas do YouTube (HTTP 403)
+* **library:** a roda do mouse em cima das músicas volta a rolar a lista
 
 ## [0.20.3](https://github.com/joaosipauz/leviticus/compare/v0.20.2...v0.20.3) (2026-12-03)
 
