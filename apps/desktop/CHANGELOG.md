@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.20.4](https://github.com/joaosipauz/leviticus/compare/v0.20.3...v0.20.4) (2026-12-03)
+
+### Correções
+
+* **yt-dlp:** atualiza pra 2026.11.23; a versão anterior falhava ao baixar músicas do YouTube (HTTP 403)
+
 ## [0.20.3](https://github.com/joaosipauz/leviticus/compare/v0.20.2...v0.20.3) (2026-12-03)
 
 ### Manutenção
