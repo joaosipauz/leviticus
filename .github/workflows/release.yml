@@ -30,10 +30,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-latest   # apple silicon (M-series); macos-14 foi descontinuado; custa 10x Linux na quota GHA
-            platform_key: darwin-aarch64
-            rust_target: aarch64-apple-darwin
-            bundles: app,dmg,updater
+          # macOS pausado temporariamente: o runner hospedado ficava na fila
+          # indefinidamente. O job publish abaixo publica só as plataformas que
+          # tiverem manifest, então pra religar basta descomentar este bloco.
+          # - runner: macos-latest   # apple silicon (M-series); custa 10x Linux na quota GHA
+          #   platform_key: darwin-aarch64
+          #   rust_target: aarch64-apple-darwin
+          #   bundles: app,dmg,updater
           - runner: windows-latest
             platform_key: windows-x86_64
             rust_target: x86_64-pc-windows-msvc
@@ -275,18 +278,28 @@ jobs:
           BUCKET="app-releases"
           PUB_DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
-          MAC_URL="${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${TAG}/platforms/darwin-aarch64.json"
-          WIN_URL="${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${TAG}/platforms/windows-x86_64.json"
-
-          MAC_JSON=$(curl -sSfL "$MAC_URL")
-          WIN_JSON=$(curl -sSfL "$WIN_URL")
+          # Junta os manifests das plataformas que foram buildadas. Plataforma
+          # sem manifest (ex.: macOS pausado) fica fora do latest.json; o
+          # updater dela só não vê a versão nova.
+          PLATFORMS='{}'
+          for P in darwin-aarch64 windows-x86_64; do
+            URL="${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${TAG}/platforms/${P}.json"
+            if JSON=$(curl -sSfL "$URL"); then
+              PLATFORMS=$(jq -c --arg p "$P" --argjson m "$JSON" '. + {($p): $m}' <<< "$PLATFORMS")
+            else
+              echo "Sem manifest pra $P, fica fora do latest.json"
+            fi
+          done
+          if [ "$PLATFORMS" = '{}' ]; then
+            echo "ERRO: nenhuma plataforma com manifest"
+            exit 1
+          fi
 
           jq -n \
             --arg version "$VERSION" \
             --arg pub_date "$PUB_DATE" \
-            --argjson darwin "$MAC_JSON" \
-            --argjson windows "$WIN_JSON" \
-            '{version:$version, notes:"Veja o CHANGELOG", pub_date:$pub_date, platforms:{"darwin-aarch64":$darwin, "windows-x86_64":$windows}}' \
+            --argjson platforms "$PLATFORMS" \
+            '{version:$version, notes:"Veja o CHANGELOG", pub_date:$pub_date, platforms:$platforms}' \
             > latest.json
 
           echo "=== latest.json ==="
@@ -327,9 +340,15 @@ jobs:
           # Baixa os assets do Supabase pro runner. Custo: ~20MB de transferência,
           # ~10s total. Em troca, aba Releases do GitHub mostra histórico completo
           # com binários atrelados a cada tag.
-          curl -sSfL -o "$DMG"   "${BASE_URL}/${DMG}"
-          curl -sSfL -o "$TARGZ" "${BASE_URL}/${TARGZ}"
-          curl -sSfL -o "$EXE"   "${BASE_URL}/${EXE}"
+          # Anexa só os assets que existem (macOS pode estar pausado).
+          ASSETS=()
+          for F in "$DMG" "$TARGZ" "$EXE"; do
+            if curl -sSfL -o "$F" "${BASE_URL}/${F}"; then
+              ASSETS+=("$F")
+            else
+              echo "Asset $F não encontrado, fica fora da release"
+            fi
+          done
 
           cat > release-notes.md <<EOF
           Veja [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md) para detalhes.
@@ -357,7 +376,7 @@ jobs:
           gh release create "$TAG" \
             --title "Leviticus ${TAG}" \
             --notes-file release-notes.md \
-            "$DMG" "$TARGZ" "$EXE" "latest.json"
+            "${ASSETS[@]}" "latest.json"
 
       # Issue #141 — bucket app-releases é free-tier (1GB). Sem poda, a cada
       # release acumula ~27MB. Mantém só as 3 últimas versões; updater do Tauri
