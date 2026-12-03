@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.20.3](https://github.com/joaosipauz/leviticus/compare/v0.20.2...v0.20.3) (2026-12-03)
+
+### Manutenção
+
+* **repo:** migração pro repositório joaosipauz/leviticus e nova chave de assinatura do auto-updater
+
 ## [0.20.2](https://github.com/JoaoSipauba/leviticus/compare/v0.20.1...v0.20.2) (2026-06-21)
 
 ### Correções
