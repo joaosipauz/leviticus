@@ -1,9 +1,12 @@
+// Cada plataforma é independente: url/size null = indisponível nesta versão
+// (build falhou, plataforma pausada, asset ausente). A UI desabilita só o
+// card dela; as outras continuam baixáveis.
 export type ReleaseInfo = {
   version: string
-  macUrl: string
-  macSizeMB: number
-  winUrl: string
-  winSizeMB: number
+  macUrl: string | null
+  macSizeMB: number | null
+  winUrl: string | null
+  winSizeMB: number | null
 }
 
 // Feed único: o mesmo `latest.json` que o updater do desktop consome
@@ -39,23 +42,27 @@ async function probeAsset(url: string): Promise<number | null> {
   }
 }
 
+// null = feed fora do ar ou nenhuma plataforma com asset vivo. Se pelo menos
+// uma plataforma responder, volta a release com a(s) outra(s) em null.
 export async function getLatestRelease(): Promise<ReleaseInfo | null> {
   try {
     // ISR: revalida em background a cada 30min.
     const res = await fetch(FEED_URL, { next: { revalidate: 1800 } })
     if (!res.ok) return null
     const data = (await res.json()) as Partial<LatestFeed>
-    const macUrl = data.platforms?.['darwin-aarch64']?.url
-    const winUrl = data.platforms?.['windows-x86_64']?.url
-    if (!data.version || !macUrl || !winUrl) return null
+    if (!data.version) return null
+    const macFeedUrl = data.platforms?.['darwin-aarch64']?.url ?? null
+    const winFeedUrl = data.platforms?.['windows-x86_64']?.url ?? null
 
-    // HEAD em paralelo: ambos precisam responder 200 pra liberar a UI.
-    // Se algum faltar (build parcial, asset deletado, etc), volta null.
+    // HEAD em paralelo: cada plataforma só é liberada se o asset dela
+    // responder 200 (regra dura: nunca renderizar URL não confirmada viva).
     const [macSizeMB, winSizeMB] = await Promise.all([
-      probeAsset(macUrl),
-      probeAsset(winUrl),
+      macFeedUrl ? probeAsset(macFeedUrl) : Promise.resolve(null),
+      winFeedUrl ? probeAsset(winFeedUrl) : Promise.resolve(null),
     ])
-    if (macSizeMB === null || winSizeMB === null) return null
+    const macUrl = macSizeMB === null ? null : macFeedUrl
+    const winUrl = winSizeMB === null ? null : winFeedUrl
+    if (!macUrl && !winUrl) return null
 
     return { version: data.version, macUrl, macSizeMB, winUrl, winSizeMB }
   } catch {
