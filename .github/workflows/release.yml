@@ -30,7 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-14   # apple silicon (M-series); custa 10x Linux na quota GHA
+          - runner: macos-latest   # apple silicon (M-series); macos-14 foi descontinuado; custa 10x Linux na quota GHA
             platform_key: darwin-aarch64
             rust_target: aarch64-apple-darwin
             bundles: app,dmg,updater
